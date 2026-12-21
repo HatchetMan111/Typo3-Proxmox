@@ -1110,18 +1110,32 @@ summary() {
   echo -e "${GREEN}${BOLD}════════════════════════════════════════════════════════════${NC}"
   printf '  Frontend   : %shttp://%s:%s/%s\n' "${GREEN}" "$ip" "$port" "$NC"
   printf '  Backend    : %shttp://%s:%s/typo3/%s\n' "${GREEN}" "$ip" "$port" "$NC"
-  printf '  Admin      : %s / %s\n' "$a_user" "${a_pass:-<gespeichert>}"
-  printf '  InstallTool: http://%s:%s/typo3/install.php (Passwort = Admin-Passwort)\n' "$ip" "$port"
-  printf '  Datenbank  : %s / %s (Benutzer %s)\n' "${db_name}" "${db_pass:-<gespeichert>}" "$db_user"
   printf '  Hostname   : %s\n' "$CT_HOSTNAME"
   printf '  CTID       : %s\n' "$ct"
   printf '  Ressourcen : %s vCPU, %s MB RAM, %s GB Disk' "$CT_CORES" "$CT_MEMORY" "$CT_DISK"
   [[ -n "$storage_info" ]] && printf ' (%s)' "$storage_info"
   printf '\n'
-  [[ -n "${CT_PASSWORD:-}" ]] && printf '  Root-PW    : %s (Klartext – danach ändern!)\n' "$CT_PASSWORD"
   printf '  Update     : %s --id %s --update\n' "$ONE_LINER" "$ct"
   printf '  Konsole    : pct enter %s\n' "$ct"
-  printf '  Credentials: /root/typo3-credentials.txt (im Container)\n'
+
+  # Zugangsdaten als eigener, unübersehbarer Block ganz am Ende
+  printf '\n'
+  echo -e "${CYAN}${BOLD}════════════════════════════════════════════════════════════${NC}"
+  echo -e "${CYAN}${BOLD}  🔐 ZUGANGSDATEN – direkt anmelden${NC}"
+  echo -e "${CYAN}${BOLD}════════════════════════════════════════════════════════════${NC}"
+  printf '  Login-URL    : %shttp://%s:%s/typo3/%s\n' "${GREEN}" "$ip" "$port" "$NC"
+  printf '  Benutzername : %s\n' "$a_user"
+  printf '  Passwort     : %s\n' "${a_pass:-<gespeichert>}"
+  printf '  Install-Tool : http://%s:%s/typo3/install.php (Passwort = Admin-Passwort)\n' "$ip" "$port"
+  printf '  Frontend     : http://%s:%s/\n' "$ip" "$port"
+  printf '  Datenbank    : %s / %s (Benutzer %s)\n' "${db_name}" "${db_pass:-<gespeichert>}" "$db_user"
+  if [[ -n "${CT_PASSWORD:-}" ]]; then
+    printf '  Root (CT)    : %s (danach ändern!)\n' "$CT_PASSWORD"
+  else
+    printf '  Root (CT)    : nur bei Neuinstallation angezeigt\n'
+  fi
+  printf '  Credentials  : /root/typo3-credentials.txt (im Container, chmod 600)\n'
+  echo -e "${CYAN}${BOLD}════════════════════════════════════════════════════════════${NC}"
 }
 
 # ── Update ──────────────────────────────────────────────────────────────────

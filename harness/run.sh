@@ -130,8 +130,14 @@ assert_eq "$RC" "0" "Install Default → Exit 0"
 assert_contains "$OUT" "ist bereit." "Summary: Erfolgsmeldung"
 assert_contains "$OUT" "http://10.0.0.77:8080/" "Summary: Frontend-URL"
 assert_contains "$OUT" "http://10.0.0.77:8080/typo3/" "Summary: Backend-URL"
-assert_contains "$OUT" "HarnessPAa1!HarnessP" "Summary: generiertes Admin-Passwort (20 Zeichen, TYPO3-Policy)"
+assert_contains "$OUT" "ZUGANGSDATEN" "Summary: hervorgehobener Zugangsdaten-Block am Ende"
+assert_contains "$OUT" "Login-URL    : http://10.0.0.77:8080/typo3/" "Summary: Login-URL im Zugangsdaten-Block"
+assert_contains "$OUT" "Benutzername : admin" "Summary: Benutzername im Zugangsdaten-Block"
+assert_contains "$OUT" "Passwort     : HarnessPAa1!HarnessP" "Summary: generiertes Admin-Passwort (20 Zeichen, TYPO3-Policy)"
+assert_contains "$OUT" "Root (CT)    : HarnessPassAbcd" "Summary: Root-Passwort im Zugangsdaten-Block"
 assert_contains "$OUT" "CTID       : 150" "Summary: CTID 150"
+last_block=$(printf '%s\n' "$OUT" | tail -n 14)
+assert_contains "$last_block" "ZUGANGSDATEN" "Zugangsdaten-Block steht am Ende der Ausgabe"
 
 assert_file_contains "$st/ct_create_args" "id=150" "pct create: ID 150"
 assert_file_contains "$st/ct_create_args" "template=local:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst" "Template: Debian 13 amd64"
@@ -235,7 +241,9 @@ assert_file_contains "$st/inner_env.log" "TYPO3_DB_USER=typouser" "Custom: DB-Us
 assert_file_contains "$st/inner_env.log" "TYPO3_DB_PASSWORD=DbSecret12345" "Custom: DB-Passwort"
 assert_file_contains "$st/inner_env.log" "TYPO3_SITE_URL=http://10.0.0.88:8090/" "Custom: Site-URL"
 assert_contains "$OUT" "http://10.0.0.88:8090/" "Summary: Custom-URL"
-assert_contains "$OUT" "boss / Supersecret123!" "Summary: Custom-Admin-Zugang"
+assert_contains "$OUT" "Login-URL    : http://10.0.0.88:8090/typo3/" "Summary: Custom-Login-URL"
+assert_contains "$OUT" "Benutzername : boss" "Summary: Custom-Benutzername"
+assert_contains "$OUT" "Passwort     : Supersecret123!" "Summary: Custom-Admin-Passwort"
 
 # =============================================================================
 section "Update (Auto-Erkennung per Hostname, Daten/Passwörter bleiben)"
@@ -249,8 +257,9 @@ assert_file_contains "$st/inner_env.log" "TYPO3_PORT=8090" "Update: gespeicherte
 assert_file_contains "$st/install_env" "STORED_VERSION='14.3.15'" "Update: Version in install.env aktualisiert"
 assert_file_contains "$st/install_env" "STORED_ADMIN_PASSWORD='Supersecret123!'" "Update: Admin-Passwort erhalten"
 assert_file_contains "$st/install_env" "STORED_DB_NAME='typocms'" "Update: DB-Name erhalten"
-assert_contains "$OUT" "http://10.0.0.88:8090/typo3/" "Update-Summary: Backend-URL mit Port 8090"
-assert_contains "$OUT" "boss / Supersecret123!" "Update-Summary: Zugangsdaten erhalten"
+assert_contains "$OUT" "Login-URL    : http://10.0.0.88:8090/typo3/" "Update-Summary: Login-URL mit Port 8090"
+assert_contains "$OUT" "Benutzername : boss" "Update-Summary: Benutzer erhalten"
+assert_contains "$OUT" "Passwort     : Supersecret123!" "Update-Summary: Admin-Passwort erhalten"
 create_count=$(grep -c "^pct create " "$st/pct.log" || true)
 assert_eq "$create_count" "1" "Update legt keinen neuen Container an"
 

@@ -29,8 +29,25 @@ Nach der Installation:
 | Frontend | `http://<CT-IP>:8080/` |
 | Backend | `http://<CT-IP>:8080/typo3/` |
 | Install-Tool | `http://<CT-IP>:8080/typo3/install.php` (Passwort = Admin-Passwort) |
-| Admin-Benutzer | `admin` (System-Maintainer), Passwort wird generiert und in der Zusammenfassung angezeigt |
+| Admin-Benutzer | `admin` (System-Maintainer), Passwort wird generiert |
 | Zugangsdaten | `/root/typo3-credentials.txt` im Container (chmod 600); `--status` zeigt sie an |
+
+**Am Ende der Installation** erscheint als letzter, hervorgehobener Block **🔐 ZUGANGSDATEN – direkt anmelden** mit Login-URL, Benutzername, Passwort, Install-Tool, Datenbank und Root-Passwort – so kann sich der Nutzer sofort anmelden:
+
+```
+════════════════════════════════════════════════════════════
+  🔐 ZUGANGSDATEN – direkt anmelden
+════════════════════════════════════════════════════════════
+  Login-URL    : http://<CT-IP>:8080/typo3/
+  Benutzername : admin
+  Passwort     : <generiertes Passwort>
+  Install-Tool : http://<CT-IP>:8080/typo3/install.php (Passwort = Admin-Passwort)
+  Frontend     : http://<CT-IP>:8080/
+  Datenbank    : typo3 / <DB-Passwort> (Benutzer typo3)
+  Root (CT)    : <Root-Passwort> (danach ändern!)
+  Credentials  : /root/typo3-credentials.txt (im Container, chmod 600)
+════════════════════════════════════════════════════════════
+```
 
 ## Was das Script tut
 
