@@ -2,7 +2,7 @@
 # =============================================================================
 #  TYPO3 CMS – Proxmox VE One-Liner Installer (Community-Scripts-Stil)
 #  Upstream: https://github.com/TYPO3/typo3  (GPL-2.0-or-later)
-#  Repo:     https://github.com/HatchetMan111/TYPO3-Proxmox
+#  Repo:     https://github.com/HatchetMan111/Typo3-Proxmox
 #
 #  Erstellt einen unprivilegierten LXC-Container und installiert darin
 #  TYPO3 CMS v14 LTS (Composer-Base-Distribution) mit Apache 2 + PHP-FPM/
@@ -10,7 +10,7 @@
 #  Datenbank, Admin-Benutzer (System-Maintainer) und eine Basis-Site an.
 #
 #  Installation (auf dem Proxmox-Host als root):
-#    bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/TYPO3-Proxmox/main/install/typo3.sh)"
+#    bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/Typo3-Proxmox/main/install/typo3.sh)"
 #
 #  Mit Optionen (direkt hinter dem schließenden Anführungszeichen):
 #    ... " --id 150 --port 8080 --admin-password MeinPasswort1
@@ -27,7 +27,7 @@ APP_TITLE="TYPO3 CMS"
 UPSTREAM_REPO_URL="https://github.com/TYPO3/typo3"
 TYPO3_CONSTRAINT_DEFAULT="^14.3"     # v14 LTS (base-distribution ^14.3 → cms-* 14.3.x)
 REPO_OWNER="HatchetMan111"
-REPO_NAME="TYPO3-Proxmox"
+REPO_NAME="Typo3-Proxmox"
 REPO_REF="main"
 ONE_LINER="bash -c \"\$(wget -qLO - https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${REPO_REF}/install/typo3.sh)\""
 
@@ -120,7 +120,7 @@ print_help() {
   cat <<'EOF'
 TYPO3 CMS – Proxmox-Installer (TYPO3 v14 LTS, Apache + PHP + MariaDB, LXC)
 
-Installation:  bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/TYPO3-Proxmox/main/install/typo3.sh)"
+Installation:  bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/Typo3-Proxmox/main/install/typo3.sh)"
 
 Optionen (hinter dem schließenden Anführungszeichen anhängen, z. B. ... " --id 150):
   --id ID              Container-ID (Default: nächste freie ID via pvesh)

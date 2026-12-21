@@ -13,13 +13,13 @@ in einen unprivilegierten LXC-Container – vollständig lokal im eigenen LAN, o
 Auf dem Proxmox-Host als root:
 
 ```bash
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/TYPO3-Proxmox/main/install/typo3.sh)"
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/Typo3-Proxmox/main/install/typo3.sh)"
 ```
 
 Optionen hängen direkt hinter dem schließenden Anführungszeichen:
 
 ```bash
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/TYPO3-Proxmox/main/install/typo3.sh)" -- --id 150 --port 8080
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/Typo3-Proxmox/main/install/typo3.sh)" -- --id 150 --port 8080
 ```
 
 Nach der Installation:
@@ -93,13 +93,13 @@ Env-Variablen für Automatisierung: `TYPO3_CT_ID`/`CTID`, `TYPO3_PORT`, `TYPO3_A
 
 ```bash
 # Update (Composer-Update im Container, Config/DB/Dateien bleiben erhalten)
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/TYPO3-Proxmox/main/install/typo3.sh)" -- --id 104 --update
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/Typo3-Proxmox/main/install/typo3.sh)" -- --id 104 --update
 
 # Status + Zugangsdaten
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/TYPO3-Proxmox/main/install/typo3.sh)" -- --status --id 104
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/Typo3-Proxmox/main/install/typo3.sh)" -- --status --id 104
 
 # Entfernen (fragt nach; mit --yes ohne Rückfrage)
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/TYPO3-Proxmox/main/install/typo3.sh)" -- --uninstall --id 104
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/Typo3-Proxmox/main/install/typo3.sh)" -- --uninstall --id 104
 ```
 
 `--update` führt `composer update --no-dev` innerhalb der bestehenden Constraints aus (Default `^14.3`), leert den TYPO3-Cache und startet Apache neu. Bei Minor-/Major-Upgrades ggf. im Backend unter **Administration → Upgrade** die Upgrade-Wizards ausführen (oder `vendor/bin/typo3 upgrade:run`).
@@ -130,7 +130,7 @@ bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/TYPO3-Pro
 
 **Real auf Proxmox VE 9.1.1 getestet (2026-12-21, ProxSmartHome 10.120.1.11):**
 
-- Getestetes Script: `install/typo3.sh`, SHA-256 `2d389b636f2c378a4bb0a3912f3f65368c5e4d8fa5c0bec79b3c846c6f65c606` (byte-identisch per `scp` auf den Host übertragen; das Ziel-Repo `HatchetMan111/TYPO3-Proxmox` existierte zum Testzeitpunkt noch nicht, der öffentliche Raw-One-Liner wird nach Repo-Anlage nachgetestet)
+- Getestetes Script: `install/typo3.sh`, SHA-256 `2d389b636f2c378a4bb0a3912f3f65368c5e4d8fa5c0bec79b3c846c6f65c606` (byte-identisch per `scp` auf den Host übertragen; das Ziel-Repo `HatchetMan111/Typo3-Proxmox` existierte zum Testzeitpunkt noch nicht, der öffentliche Raw-One-Liner wird nach Repo-Anlage nachgetestet)
 - Frischer Install (`--non-interactive --id 104`, Debian-13-Template, Storage `local` wegen Thin-Pool-Reserve): **Exit 0**
 - CT **104** `typo3` @ **10.120.1.98:8080** (DHCP), unprivileged, `onboot: 1`, `features: nesting=1,keyctl=1`, `rootfs: local:10G`
 - TYPO3 **v14.3.14**, PHP **8.4.29**, Apache 2 + MariaDB aktiv; `settings.php` = `www-data:www-data 640`, `install.env`/`typo3-credentials.txt` = `root:root 600`
