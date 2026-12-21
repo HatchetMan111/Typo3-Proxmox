@@ -92,6 +92,7 @@ assert_file_contains "$INNER_EXTRACT" 'cache:flush' "Inner: Cache-Flush nach Upd
 assert_file_contains "$INNER_EXTRACT" 'APT::Sandbox::User=root' "Inner: apt-Sandbox-Fallback"
 assert_file_contains "$INNER_EXTRACT" 'chmod 640 "$APP_DIR/config/system/settings.php"' "Inner: settings.php nur für www-data lesbar"
 assert_file_contains "$INNER_EXTRACT" 'page.meta.viewport = width=device-width, initial-scale=1' "Inner: Viewport-Meta für mobile Default-Site"
+assert_file_contains "$INNER_EXTRACT" 'ENABLE_INSTALL_TOOL' "Inner: Install-Tool nach Setup entsperrt"
 assert_file_contains "$INNER_EXTRACT" '/etc/typo3/install.env' "Inner: install.env"
 assert_file_contains "$INNER_EXTRACT" '/root/typo3-credentials.txt' "Inner: Credentials-Datei"
 
@@ -135,6 +136,7 @@ assert_contains "$OUT" "Login-URL    : http://10.0.0.77:8080/typo3/" "Summary: L
 assert_contains "$OUT" "Benutzername : admin" "Summary: Benutzername im Zugangsdaten-Block"
 assert_contains "$OUT" "Passwort     : HarnessPAa1!HarnessP" "Summary: generiertes Admin-Passwort (20 Zeichen, TYPO3-Policy)"
 assert_contains "$OUT" "Root (CT)    : HarnessPassAbcd" "Summary: Root-Passwort im Zugangsdaten-Block"
+assert_contains "$OUT" "entsperrt (ENABLE_INSTALL_TOOL" "Summary: Install-Tool als entsperrt gemeldet"
 assert_contains "$OUT" "CTID       : 150" "Summary: CTID 150"
 last_block=$(printf '%s\n' "$OUT" | tail -n 14)
 assert_contains "$last_block" "ZUGANGSDATEN" "Zugangsdaten-Block steht am Ende der Ausgabe"
@@ -321,6 +323,12 @@ assert_contains "$OUT" "TYPO3-Status – Container 150" "Status: Kopfzeile"
 assert_contains "$OUT" "http://10.0.0.77:8085/" "Status: URL mit gespeichertem Port"
 assert_contains "$OUT" "14.3.14" "Status: Version"
 assert_contains "$OUT" "StoredPass12345" "Status: gespeichertes Admin-Passwort"
+
+# Install-Tool gesperrt → Hinweis + Entsperr-Befehl in der Zusammenfassung
+touch "$st/install_tool_locked"
+run_installer "$st" --status --non-interactive
+assert_eq "$RC" "0" "--status mit gesperrtem Install-Tool → Exit 0"
+assert_contains "$OUT" "gesperrt – entsperren mit: pct exec 150 -- runuser -u www-data -- touch /var/www/typo3/var/transient/ENABLE_INSTALL_TOOL" "Status: Entsperr-Befehl bei gesperrtem Install-Tool"
 
 st=$(new_state status-none)
 run_installer "$st" --status --non-interactive

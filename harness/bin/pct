@@ -135,6 +135,9 @@ ARGS
           sed -n "s/^${key}='\(.*\)'/\1/p" "$STATE/install_env"
         fi
         exit 0 ;;
+      *"test -f /var/www/typo3/var/transient/ENABLE_INSTALL_TOOL"*)
+        if [[ -f "$STATE/install_tool_locked" ]]; then exit 1; fi
+        exit 0 ;;
       *"typo3-setup-inner.sh"*)
         touch "$STATE/inner-run"
         : > "$STATE/inner_env.log"

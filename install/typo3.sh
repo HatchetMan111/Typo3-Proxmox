@@ -965,6 +965,10 @@ if [ -f "$SITE_TS" ] && ! grep -q '^page.meta.viewport' "$SITE_TS"; then
   printf '\npage.meta.viewport = width=device-width, initial-scale=1\n' >> "$SITE_TS"
   chown "$SERVICE_USER:$SERVICE_USER" "$SITE_TS"
 fi
+# Install-Tool entsperren (TYPO3 sperrt es nach dem Setup sofort; Auto-Lock nach Logout/1 h)
+if [ -d "$APP_DIR/var/transient" ]; then
+  runuser -u "$SERVICE_USER" -- touch "$APP_DIR/var/transient/ENABLE_INSTALL_TOOL" 2>/dev/null || true
+fi
 run_www "$APP_DIR/vendor/bin/typo3" cache:flush >/dev/null 2>&1 || true
 
 log "Apache konfigurieren (Port ${PORT}, DocumentRoot ${APP_DIR}/public) ..."
@@ -1127,6 +1131,13 @@ summary() {
   printf '  Benutzername : %s\n' "$a_user"
   printf '  Passwort     : %s\n' "${a_pass:-<gespeichert>}"
   printf '  Install-Tool : http://%s:%s/typo3/install.php (Passwort = Admin-Passwort)\n' "$ip" "$port"
+  local it_status
+  if pct exec "$ct" -- test -f /var/www/typo3/var/transient/ENABLE_INSTALL_TOOL >/dev/null 2>&1; then
+    it_status="entsperrt (ENABLE_INSTALL_TOOL – sperrt nach Logout/1 h automatisch)"
+  else
+    it_status="gesperrt – entsperren mit: pct exec ${ct} -- runuser -u www-data -- touch /var/www/typo3/var/transient/ENABLE_INSTALL_TOOL"
+  fi
+  printf '                 %s\n' "$it_status"
   printf '  Frontend     : http://%s:%s/\n' "$ip" "$port"
   printf '  Datenbank    : %s / %s (Benutzer %s)\n' "${db_name}" "${db_pass:-<gespeichert>}" "$db_user"
   if [[ -n "${CT_PASSWORD:-}" ]]; then
