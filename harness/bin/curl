@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -u
+STATE="${HARNESS_STATE:?HARNESS_STATE fehlt}"
+mkdir -p "$STATE"
+echo "curl $*" >> "$STATE/curl.log"
+url=""; out=""; has_code=0
+prev=""
+for a in "$@"; do
+  case "$prev" in
+    -o) out="$a" ;;
+    -w) [[ "$a" == *"%{http_code}"* ]] && has_code=1 ;;
+  esac
+  case "$a" in http://*|https://*) url="$a" ;; esac
+  prev="$a"
+done
+if [[ "$url" == *"/typo3/"* || "$url" == *"/typo3" ]]; then
+  code=$(cat "$STATE/backend_code" 2>/dev/null || echo 200)
+  body='<!DOCTYPE html><title>TYPO3 Backend</title><h1>TYPO3 Login</h1>'
+else
+  code=$(cat "$STATE/frontend_code" 2>/dev/null || echo 200)
+  body='<html><body><h1>Welcome to your default website</h1><p>TYPO3</p></body></html>'
+fi
+if [[ -n "$out" && "$out" != "/dev/null" ]]; then
+  printf '%s' "$body" > "$out"
+fi
+if ((has_code)); then
+  if [[ "$out" == "/dev/null" ]]; then
+    printf '%s' "$code"
+  else
+    printf '%s\n%s' "$body" "$code"
+  fi
+else
+  printf '%s' "$body"
+fi
+exit 0
