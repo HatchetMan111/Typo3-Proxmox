@@ -130,13 +130,14 @@ bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/Typo3-Pro
 
 **Real auf Proxmox VE 9.1.1 getestet (2026-12-21, ProxSmartHome 10.120.1.11):**
 
-- Getestetes Script: `install/typo3.sh`, SHA-256 `2d389b636f2c378a4bb0a3912f3f65368c5e4d8fa5c0bec79b3c846c6f65c606` (byte-identisch per `scp` auf den Host übertragen; das Ziel-Repo `HatchetMan111/Typo3-Proxmox` existierte zum Testzeitpunkt noch nicht, der öffentliche Raw-One-Liner wird nach Repo-Anlage nachgetestet)
-- Frischer Install (`--non-interactive --id 104`, Debian-13-Template, Storage `local` wegen Thin-Pool-Reserve): **Exit 0**
-- CT **104** `typo3` @ **10.120.1.98:8080** (DHCP), unprivileged, `onboot: 1`, `features: nesting=1,keyctl=1`, `rootfs: local:10G`
-- TYPO3 **v14.3.14**, PHP **8.4.29**, Apache 2 + MariaDB aktiv; `settings.php` = `www-data:www-data 640`, `install.env`/`typo3-credentials.txt` = `root:root 600`
+- Getesteter Commit: `04fa086` – veröffentlichter Raw-One-Liner `https://raw.githubusercontent.com/HatchetMan111/Typo3-Proxmox/main/install/typo3.sh` lieferte **HTTP 200**; SHA-256 `f730d87cd2af22e0aa3c8b7ffff4a283e0db9a7a545421ac4bab745f30d45a13` (identisch mit lokaler Datei)
+- **Frischer Install über den veröffentlichten One-Liner** (`bash -c "$(wget --no-cache --no-cookies -qLO - https://raw.githubusercontent.com/HatchetMan111/Typo3-Proxmox/main/install/typo3.sh)" -- --non-interactive`, Default-CT-ID/Storage/Template): **Exit 0**
+- CT **104** `typo3` @ **10.120.1.117:8080** (DHCP), unprivileged, `onboot: 1`, `features: nesting=1,keyctl=1`, `rootfs: local:10G` (Thin-Pool-Reserve-Regel)
+- TYPO3 **v14.3.14**, PHP **8.4.29**, Apache 2 + MariaDB aktiv; `settings.php` = `www-data:www-data 640`, `install.env`/`typo3-credentials.txt` = `root:root 600`; Viewport-Meta in `config/sites/main/setup.typoscript`
 - `systemctl is-active apache2 mariadb` = `active`; `GET /` = **200** (`<title>Home</title>`, „Welcome to your default website“); `GET /typo3/` (Login) = **200**
-- **Reboot-Test** (`pct reboot 104`): Services wieder `active`, IP unverändert `10.120.1.98`, Frontend/Backend HTTP **200**
-- **Update-Test** (`--update --id 104`): **Exit 0**, SHA-256 von `config/system/settings.php` und `/etc/typo3/install.env` vorher/nachher identisch, Seiten/Benutzer unverändert (1 Seite, 2 Backend-Benutzer), Frontend/Backend **200**
+- **Reboot-Test** (`pct reboot 104`): Services wieder `active`, IP unverändert `10.120.1.117`, Frontend/Backend HTTP **200**
+- **Update-Test über den veröffentlichten One-Liner** (exakt wie oben: `-- --id 104 --update`): **Exit 0**, SHA-256 von `config/system/settings.php` und `/etc/typo3/install.env` vorher/nachher identisch, Seiten/Benutzer unverändert (1 Seite, 2 Backend-Benutzer), Frontend/Backend **200**; Update ohne `--id` (Auto-Erkennung per Hostname) ebenfalls **Exit 0**
+- **Status über den veröffentlichten One-Liner** (`-- --status --id 104`): **Exit 0**, zeigt URL, Port, Version, Service-Status und Zugangsdaten
 - **UI/Mobile-Check (Playwright/Chromium, 320/360/375/390/414/430 px):** 0 Probleme – kein horizontales Scrollen, `scrollX = 0`, Frontend mit Viewport-Meta (`vw = Gerätebreite`); Hinweis: TYPO3-Backend-Login-Inputs 12 px (Upstream-CSS)
 - **Echter Login-Test:** `admin` + generiertes Passwort → Weiterleitung auf `/typo3/module/dashboard` (`Dashboard · TYPO3 [TYPO3 CMS 14.3.14]`), Login-Formular verschwunden
 - **Mock-Harness:** `bash harness/run.sh` → **143/143 Checks grün** (inkl. Storage-/Arch-Wahl, Update, Status, Uninstall, `--force`, DNS-, Service- und Inner-Fehlerpfade)
