@@ -28,7 +28,7 @@ Nach der Installation:
 |---|---|
 | Frontend | `http://<CT-IP>:8080/` |
 | Backend | `http://<CT-IP>:8080/typo3/` |
-| Install-Tool | `http://<CT-IP>:8080/typo3/install.php` (Passwort = Admin-Passwort) |
+| Install-Tool | `http://<CT-IP>:8080/typo3/install.php` (Passwort = Admin-Passwort; nach Neu-Installation 1 h entsperrt, siehe Stolpersteine) |
 | Admin-Benutzer | `admin` (System-Maintainer), Passwort wird generiert |
 | Zugangsdaten | `/root/typo3-credentials.txt` im Container (chmod 600); `--status` zeigt sie an |
 
@@ -42,6 +42,7 @@ Nach der Installation:
   Benutzername : admin
   Passwort     : <generiertes Passwort>
   Install-Tool : http://<CT-IP>:8080/typo3/install.php (Passwort = Admin-Passwort)
+                 entsperrt (ENABLE_INSTALL_TOOL – sperrt nach Logout/1 h automatisch)
   Frontend     : http://<CT-IP>:8080/
   Datenbank    : typo3 / <DB-Passwort> (Benutzer typo3)
   Root (CT)    : <Root-Passwort> (danach ändern!)
@@ -140,6 +141,7 @@ bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/Typo3-Pro
 | **Architektur** | Templates werden nach `uname -m` gefiltert (`amd64`/`arm64`); fehlt passendes Template, bricht das Script vor `pct create` ab. |
 | **Mobile/Backend-Login** | Frontend erhält ein Viewport-Meta (keine 980-px-Skalierung, kein horizontales Scrollen bei 320–430 px). Das TYPO3-Backend ist Upstream und nutzt im Login 12-px-Inputs – iOS Safari kann dort beim Fokussieren hineinzoomen. |
 | **Composer-Updates** | `--update` ändert die `composer.json` nicht; Constraints kommen aus der Base-Distribution (`^14.3`). Für eine neue Major-Version `--typo3-version` bei Neuinstallation setzen oder `composer require typo3/cms-*` im Container anpassen. |
+| **Install-Tool gesperrt** | TYPO3 sperrt das Install-Tool nach dem Setup („The Install Tool is locked“). Der Installer legt bei Neuinstallation `var/transient/ENABLE_INSTALL_TOOL` an (Passwort = Admin-Passwort); TYPO3 entfernt die Datei nach Logout bzw. nach 1 h automatisch. Manuell entsperren: `pct exec <CTID> -- runuser -u www-data -- touch /var/www/typo3/var/transient/ENABLE_INSTALL_TOOL`. |
 | **Ressourcen** | Unter 2 GB RAM kann Composer bei vielen Extensions speichern; `--memory 4096` verwenden. `COMPOSER_MEMORY_LIMIT=-1` ist im Installer gesetzt. |
 | **Zeit/DNS** | Installer setzt `Europe/Berlin`, schreibt Host-DNS + `1.1.1.1`/`9.9.9.9` in den Container (gegen DHCP-Überschreiben) und enthält den `_apt`-DNS-Sandbox-Fallback. |
 
@@ -147,7 +149,7 @@ bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/Typo3-Pro
 
 **Real auf Proxmox VE 9.1.1 getestet (2026-12-21, ProxSmartHome 10.120.1.11):**
 
-- Getesteter Commit: `2d3b2ca` – veröffentlichter Raw-One-Liner `https://raw.githubusercontent.com/HatchetMan111/Typo3-Proxmox/main/install/typo3.sh` lieferte **HTTP 200**; SHA-256 `fa70713741785024415426ab83ab2603efdedc514e6e51d1cb861a1f9eb303e4` (identisch mit lokaler Datei)
+- Getesteter Commit: `76e028f` – veröffentlichter Raw-One-Liner `https://raw.githubusercontent.com/HatchetMan111/Typo3-Proxmox/main/install/typo3.sh` lieferte **HTTP 200**; SHA-256 `0545097d46f5863d1c2540db553fbfebca7c2a87b599b61ba38f10e9cc5838db` (identisch mit lokaler Datei)
 - **Frischer Install über den veröffentlichten One-Liner** (`bash -c "$(wget --no-cache --no-cookies -qLO - https://raw.githubusercontent.com/HatchetMan111/Typo3-Proxmox/main/install/typo3.sh)" -- --non-interactive --id 104 --force`): **Exit 0**; zuvor auch der Default-Lauf ohne `--id`/`--force` (nächste freie ID, automatische Storage-/Template-Wahl) → **Exit 0**
 - **Zugangsdaten-Block am Ende der Installationsausgabe** (`🔐 ZUGANGSDATEN – direkt anmelden`) mit Login-URL, Benutzername, Passwort, Install-Tool, Datenbank und Root-Passwort – Anmeldung mit den angezeigten Daten per Playwright erfolgreich getestet
 - CT **104** `typo3` @ **10.120.1.209:8080** (DHCP), unprivileged, `onboot: 1`, `features: nesting=1,keyctl=1`, `rootfs: local:10G` (Thin-Pool-Reserve-Regel)
@@ -156,5 +158,6 @@ bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/Typo3-Pro
 - **Reboot-Test** (`pct reboot 104`): Services wieder `active`, IP unverändert `10.120.1.209`, Frontend/Backend HTTP **200**
 - **Update- und Status-Test über den veröffentlichten One-Liner** (exakt wie oben: `-- --id 104 --update` bzw. `-- --status --id 104`): **Exit 0**, Zugangsdaten-Block erscheint erneut, Hashes von `settings.php`/`install.env` unverändert, Seiten/Benutzer erhalten, Frontend/Backend **200**; Update ohne `--id` (Auto-Erkennung per Hostname) ebenfalls **Exit 0**
 - **UI/Mobile-Check (Playwright/Chromium, 320/360/375/390/414/430 px):** 0 Probleme – kein horizontales Scrollen, `scrollX = 0`, Frontend mit Viewport-Meta (`vw = Gerätebreite`); Hinweis: TYPO3-Backend-Login-Inputs 12 px (Upstream-CSS)
-- **Echter Login-Test:** `admin` + angezeigtes Passwort → Weiterleitung auf `/typo3/module/dashboard` (`Dashboard · TYPO3 [TYPO3 CMS 14.3.14]`), Login-Formular verschwunden
-- **Mock-Harness:** `bash harness/run.sh` → **151/151 Checks grün** (inkl. Zugangsdaten-Block am Ausgabeende, Storage-/Arch-Wahl, Update, Status, Uninstall, `--force`, DNS-, Service- und Inner-Fehlerpfade)
+- **Install-Tool:** Nach Neuinstallation legt der Installer `var/transient/ENABLE_INSTALL_TOOL` an (TYPO3 sperrt das Tool sonst sofort). `GET /typo3/install.php` → 302 auf `/?__typo3_install` = „Install Tool on site TYPO3“; Login mit Admin-Passwort erfolgreich (Maintenance/Settings/Upgrade sichtbar). `--status` über den veröffentlichten One-Liner meldet `entsperrt (ENABLE_INSTALL_TOOL – sperrt nach Logout/1 h automatisch)`
+- **Echter Login-Test Backend:** `admin` + angezeigtes Passwort → Weiterleitung auf `/typo3/module/dashboard` (`Dashboard · TYPO3 [TYPO3 CMS 14.3.14]`), Login-Formular verschwunden
+- **Mock-Harness:** `bash harness/run.sh` → **155/155 Checks grün** (inkl. Zugangsdaten-Block am Ausgabeende, Install-Tool-Entsperrung/Status, Storage-/Arch-Wahl, Update, Status, Uninstall, `--force`, DNS-, Service- und Inner-Fehlerpfade)
